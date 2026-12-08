@@ -225,7 +225,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   .side-link.active { background: var(--primary); color: var(--on-primary); }
   .side-help { margin-top: auto; }
   .main { margin-left: var(--side-w); }
-  .topbar-brand { visibility: hidden; }
+  .topbar-brand { display: none; }
   .bottomnav { display: none; }
   .page { padding: 1.5rem 2rem 3rem; }
 }

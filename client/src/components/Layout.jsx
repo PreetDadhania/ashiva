@@ -20,7 +20,7 @@ import HelpModal from './HelpModal';
 // Plain-language labels so a first-time user knows what each section is for.
 const NAV = [
   { to: '/', label: 'Home', long: 'Home', icon: LayoutDashboard, end: true },
-  { to: '/purchases', label: 'Buy', long: 'Buy Waste', icon: ArrowDownToLine },
+  { to: '/suppliers', label: 'Buy', long: 'Buy Waste', icon: ArrowDownToLine },
   { to: '/customers', label: 'Parties', long: 'Customers', icon: Users },
   { to: '/sales', label: 'Sell', long: 'Sell Granules', icon: ArrowUpFromLine },
   { to: '/losses', label: 'Wastage', long: 'Wastage', icon: Scale },
@@ -51,7 +51,7 @@ export default function Layout() {
         <div className="brand-company" title={user.companyName}>{user.companyName}</div>
         <nav className="side-nav" aria-label="Main">
           {NAV.map(({ to, long, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive || (to === '/purchases' && buyActive) ? 'side-link active' : 'side-link')}>
+            <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive || (to === '/suppliers' && buyActive) ? 'side-link active' : 'side-link')}>
               <Icon size={20} />
               <span>{long}</span>
             </NavLink>
@@ -102,7 +102,7 @@ export default function Layout() {
       {/* Phones: bottom tab bar */}
       <nav className="bottomnav" aria-label="Main">
         {NAV.map(({ to, label, icon: Icon, end }) => (
-          <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive || (to === '/purchases' && buyActive) ? 'bottom-link active' : 'bottom-link')}>
+          <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive || (to === '/suppliers' && buyActive) ? 'bottom-link active' : 'bottom-link')}>
             <Icon size={22} />
             <span>{label}</span>
           </NavLink>

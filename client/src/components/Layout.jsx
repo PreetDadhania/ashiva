@@ -18,24 +18,13 @@ import { applyTheme, currentTheme } from '../theme';
 import HelpModal from './HelpModal';
 
 // Plain-language labels so a first-time user knows what each section is for.
-// `tone` picks the colour of the icon on the laptop dock.
 const NAV = [
-  { to: '/', label: 'Home', long: 'Home', icon: LayoutDashboard, end: true, tone: 'green' },
-  { to: '/purchases', label: 'Buy', long: 'Buy Waste', icon: ArrowDownToLine, tone: 'amber' },
-  { to: '/sales', label: 'Sell', long: 'Sell Granules', icon: ArrowUpFromLine, tone: 'teal' },
-  { to: '/customers', label: 'Parties', long: 'Customers', icon: Users, tone: 'indigo' },
-  { to: '/losses', label: 'Wastage', long: 'Wastage', icon: Scale, tone: 'coral' },
+  { to: '/', label: 'Home', long: 'Home', icon: LayoutDashboard, end: true },
+  { to: '/purchases', label: 'Buy', long: 'Buy Waste', icon: ArrowDownToLine },
+  { to: '/sales', label: 'Sell', long: 'Sell Granules', icon: ArrowUpFromLine },
+  { to: '/customers', label: 'Parties', long: 'Customers', icon: Users },
+  { to: '/losses', label: 'Wastage', long: 'Wastage', icon: Scale },
 ];
-
-// One icon of the laptop dock: a coloured tile that grows on hover, with a name that pops up above it
-function DockTile({ icon: Icon, label }) {
-  return (
-    <>
-      <span className="dock-tile"><Icon size={26} strokeWidth={2} /></span>
-      <span className="dock-label">{label}</span>
-    </>
-  );
-}
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -118,36 +107,6 @@ export default function Layout() {
             <span>{label}</span>
           </NavLink>
         ))}
-      </nav>
-
-      {/* Laptops: floating dock at the bottom of the screen */}
-      <nav className="dock" aria-label="Main">
-        {NAV.map(({ to, long, icon, end, tone }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            data-tone={tone}
-            className={({ isActive }) => (isActive || (to === '/purchases' && buyActive) ? 'dock-item active' : 'dock-item')}
-          >
-            <DockTile icon={icon} label={long} />
-          </NavLink>
-        ))}
-
-        <span className="dock-sep" aria-hidden="true" />
-
-        <NavLink to="/profile" data-tone="violet" className={({ isActive }) => (isActive ? 'dock-item active' : 'dock-item')}>
-          <DockTile icon={UserRound} label="My profile" />
-        </NavLink>
-        <button type="button" data-tone="sky" className="dock-item" onClick={() => setHelpOpen(true)}>
-          <DockTile icon={CircleHelp} label="How it works" />
-        </button>
-        <button type="button" data-tone="slate" className="dock-item" onClick={toggleTheme}>
-          <DockTile icon={theme === 'dark' ? Sun : Moon} label={theme === 'dark' ? 'Light mode' : 'Dark mode'} />
-        </button>
-        <button type="button" data-tone="red" className="dock-item" onClick={logout}>
-          <DockTile icon={LogOut} label="Sign out" />
-        </button>
       </nav>
 
       {helpOpen && <HelpModal onClose={() => setHelpOpen(false)} />}

@@ -1,0 +1,22 @@
+/* Sign up, login extras, profile, company name in the layout. Loaded after styles-pages.css */
+
+.field-hint { display: block; margin-top: 0.3rem; color: var(--muted); font-size: 0.82rem; font-weight: 400; }
+input:disabled { background: var(--surface-2); color: var(--muted); cursor: not-allowed; }
+
+.auth-switch { margin: 1.1rem 0 0; text-align: center; color: var(--muted); font-size: 0.95rem; }
+.auth-switch a { color: var(--primary); font-weight: 700; }
+.auth-switch a:hover { text-decoration: underline; }
+.signup-card { max-width: 440px; margin: 1rem 0; }
+.login-wrap { align-items: start; }
+@media (min-height: 760px) { .login-wrap { align-items: center; } }
+
+/* Company name shown in the app so people know which account they are in */
+.topbar-company { max-width: min(9rem, calc(100vw - 15rem)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brand-company { margin: -0.6rem 0.5rem 0.9rem; padding: 0.45rem 0.7rem; border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: 0.85rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-bottom { margin-top: auto; display: grid; gap: 0.25rem; }
+.side-bottom .side-help { margin-top: 0; }
+
+/* Profile */
+.profile-grid { display: grid; gap: 1rem; align-items: start; }
+.profile-side { display: grid; gap: 1rem; }
+@media (min-width: 900px) { .profile-grid { grid-template-columns: 1fr 1fr; } }

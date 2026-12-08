@@ -21,8 +21,8 @@ import HelpModal from './HelpModal';
 const NAV = [
   { to: '/', label: 'Home', long: 'Home', icon: LayoutDashboard, end: true },
   { to: '/purchases', label: 'Buy', long: 'Buy Waste', icon: ArrowDownToLine },
-  { to: '/sales', label: 'Sell', long: 'Sell Granules', icon: ArrowUpFromLine },
   { to: '/customers', label: 'Parties', long: 'Customers', icon: Users },
+  { to: '/sales', label: 'Sell', long: 'Sell Granules', icon: ArrowUpFromLine },
   { to: '/losses', label: 'Wastage', long: 'Wastage', icon: Scale },
 ];
 

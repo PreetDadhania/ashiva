@@ -115,6 +115,26 @@ async function customerTotals(owner, customerIds) {
 
 const emptyTotals = () => ({ totalSales: 0, totalPaid: 0, totalKg: 0, balance: 0 });
 
+/**
+ * Tax / extra / round-off for a bill. The amount can be negative:
+ * a bill of 8 with -3 entered becomes 5. The total is always worked out here, never trusted from the browser.
+ */
+function withAdjustment(body, subtotal) {
+  const raw = body.adjustment;
+  const adjustment = raw === undefined || raw === null || raw === '' ? 0 : round2(toNumber(raw, 'Tax / extra amount'));
+  const totalAmount = round2(subtotal + adjustment);
+  if (totalAmount < 0) throw new HttpError(400, 'The tax / extra amount makes the total less than zero');
+  const adjustmentNote = adjustment === 0 ? '' : String(body.adjustmentNote || '').trim().slice(0, 40);
+  return { adjustment, adjustmentNote, totalAmount };
+}
+
+// Short text for khata lines, e.g. " · +₹50 GST" or " · −₹3 round off"
+function adjustmentText(adjustment, note) {
+  const a = Number(adjustment) || 0;
+  if (!a) return '';
+  return ` · ${a > 0 ? '+' : '−'}₹${Math.abs(a)} ${note || (a > 0 ? 'extra' : 'less')}`;
+}
+
 const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Builds a { $gte, $lte } date filter from ?from=YYYY-MM-DD&to=YYYY-MM-DD (inclusive days)
@@ -138,6 +158,8 @@ module.exports = {
   toDate,
   requireId,
   oid,
+  withAdjustment,
+  adjustmentText,
   adjustStock,
   rollbackStock,
   customerTotals,

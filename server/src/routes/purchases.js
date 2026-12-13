@@ -1,7 +1,7 @@
 const express = require('express');
 const { Purchase, SupplierPayment, PAYMENT_MODES } = require('../models');
 const {
-  HttpError, ah, round2, round3, toNumber, toDate, requireId,
+  HttpError, ah, round2, round3, toNumber, toDate, requireId, withAdjustment,
   adjustStock, rollbackStock, escapeRegex, dateRange,
 } = require('../utils');
 const { keyOf, supplierStatus } = require('../supplierStatus');
@@ -20,7 +20,7 @@ function parseBody(body) {
     date: toDate(body.date),
     weightKg,
     rate,
-    totalAmount: round2(weightKg * rate),
+    ...withAdjustment(body, round2(weightKg * rate)),
     notes: body.notes ? String(body.notes).trim() : '',
   };
 }

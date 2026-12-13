@@ -134,7 +134,7 @@ export default function Sales() {
                     <td data-label="Granules">{s.granuleType}</td>
                     <td data-label="Weight" className="num">{fmtKg(s.weightKg)}</td>
                     <td data-label="Rate / kg" className="num">₹{fmtNum(s.ratePerKg)}</td>
-                    <td data-label="Total" className="num"><b>{fmtMoney(s.totalAmount)}</b></td>
+                    <td data-label="Total" className="num"><b>{fmtMoney(s.totalAmount)}</b>{s.adjustment ? <div className="muted small">incl. {s.adjustment > 0 ? '+' : '−'}₹{fmtNum(Math.abs(s.adjustment))} {s.adjustmentNote || (s.adjustment > 0 ? 'extra' : 'less')}</div> : null}</td>
                     <td className="actions">
                       <button className="btn btn-ghost btn-small" onClick={() => setForm({ sale: s })}><Pencil size={16} /> Edit</button>
                       <button className="btn btn-ghost btn-small danger" onClick={() => setConfirm(s)}><Trash2 size={16} /> Delete</button>

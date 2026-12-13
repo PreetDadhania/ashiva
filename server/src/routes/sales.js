@@ -1,7 +1,7 @@
 const express = require('express');
 const { Sale, Customer } = require('../models');
 const {
-  HttpError, ah, round2, round3, toNumber, toDate, requireId,
+  HttpError, ah, round2, round3, toNumber, toDate, requireId, withAdjustment,
   adjustStock, rollbackStock, dateRange,
 } = require('../utils');
 
@@ -19,7 +19,7 @@ function parseBody(body) {
     date: toDate(body.date),
     weightKg,
     ratePerKg,
-    totalAmount: round2(weightKg * ratePerKg), // auto-calculated, client value ignored
+    ...withAdjustment(body, round2(weightKg * ratePerKg)),
     notes: body.notes ? String(body.notes).trim() : '',
   };
 }

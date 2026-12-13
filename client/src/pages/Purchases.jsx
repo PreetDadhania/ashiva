@@ -9,6 +9,7 @@ import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import PaymentForm from '../components/PaymentForm';
 import BuyTabs from '../components/BuyTabs';
+import AdjustmentField from '../components/AdjustmentField';
 import { useToast } from '../components/Toast';
 
 function PurchaseForm({ purchase, suppliers, presetSupplier, onClose, onSaved }) {
@@ -19,10 +20,13 @@ function PurchaseForm({ purchase, suppliers, presetSupplier, onClose, onSaved })
   const [paid, setPaid] = useState('');
   const [mode, setMode] = useState('Cash');
   const [notes, setNotes] = useState(purchase?.notes || '');
+  const [adjustment, setAdjustment] = useState(purchase?.adjustment ? String(purchase.adjustment) : '');
+  const [adjNote, setAdjNote] = useState(purchase?.adjustmentNote || '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const total = round2((Number(weightKg) || 0) * (Number(rate) || 0));
+  const subtotal = round2((Number(weightKg) || 0) * (Number(rate) || 0));
+  const total = round2(subtotal + (Number(adjustment) || 0));
   const change = purchase ? round2((Number(weightKg) || 0) - purchase.weightKg) : 0;
   const paidNum = Number(paid) || 0;
   const pending = round2(total - paidNum);
@@ -32,7 +36,7 @@ function PurchaseForm({ purchase, suppliers, presetSupplier, onClose, onSaved })
     e.preventDefault();
     setError('');
     setBusy(true);
-    const body = { supplierName, date, weightKg, rate, notes };
+    const body = { supplierName, date, weightKg, rate, notes, adjustment: adjustment === '' ? 0 : adjustment, adjustmentNote: adjNote };
     if (!purchase) {
       body.paidAmount = paidNum;
       body.paymentMode = mode;
@@ -47,7 +51,7 @@ function PurchaseForm({ purchase, suppliers, presetSupplier, onClose, onSaved })
   };
 
   return (
-    <Modal title={purchase ? 'Edit purchase' : 'Buy plastic scrap'} onClose={onClose}>
+    <Modal title={purchase ? 'Edit purchase' : 'Buy plastic waste'} onClose={onClose}>
       <form onSubmit={submit}>
         <label className="field">
           <span>Supplier name *</span>
@@ -67,6 +71,8 @@ function PurchaseForm({ purchase, suppliers, presetSupplier, onClose, onSaved })
             <input type="number" inputMode="decimal" min="0" step="any" value={rate} onChange={(e) => setRate(e.target.value)} required />
           </label>
         </div>
+
+        <AdjustmentField subtotal={subtotal} adjustment={adjustment} setAdjustment={setAdjustment} note={adjNote} setNote={setAdjNote} />
 
         <div className="total-box">
           <span>Total amount</span>
@@ -125,7 +131,7 @@ function PurchaseForm({ purchase, suppliers, presetSupplier, onClose, onSaved })
         {error && <div className="alert alert-error" role="alert">{error}</div>}
         <div className="btn-row end">
           <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn btn-primary" disabled={busy || overPaid}>{busy ? 'Saving…' : 'Save purchase'}</button>
+          <button className="btn btn-primary" disabled={busy || overPaid || total < 0}>{busy ? 'Saving…' : 'Save purchase'}</button>
         </div>
       </form>
     </Modal>
@@ -204,7 +210,7 @@ export default function Purchases() {
     <div>
       <div className="page-head">
         <div>
-          <h1>Buy Scrape</h1>
+          <h1>Buy Waste</h1>
           <p className="muted">Every time you buy plastic waste, add it here. Your stock goes up.</p>
         </div>
         <button className="btn btn-primary" onClick={() => setForm({})}>
@@ -269,7 +275,7 @@ export default function Purchases() {
                     <td data-label="Supplier"><b>{p.supplierName}</b>{p.notes && <div className="muted small">{p.notes}</div>}</td>
                     <td data-label="Weight" className="num">{fmtKg(p.weightKg)}</td>
                     <td data-label="Rate / kg" className="num">₹{fmtNum(p.rate)}</td>
-                    <td data-label="Amount" className="num"><b>{fmtMoney(p.totalAmount)}</b></td>
+                    <td data-label="Amount" className="num"><b>{fmtMoney(p.totalAmount)}</b>{p.adjustment ? <div className="muted small">incl. {p.adjustment > 0 ? '+' : '−'}₹{fmtNum(Math.abs(p.adjustment))} {p.adjustmentNote || (p.adjustment > 0 ? 'extra' : 'less')}</div> : null}</td>
                     <td data-label="Payment" className="pay-cell">
                       <PayBadge p={p} />
                       {p.pendingAmount > 0 && (

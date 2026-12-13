@@ -1,6 +1,6 @@
 const express = require('express');
 const { Customer, Sale, Payment } = require('../models');
-const { HttpError, ah, requireId, customerTotals, emptyTotals, escapeRegex } = require('../utils');
+const { HttpError, ah, requireId, customerTotals, emptyTotals, escapeRegex, adjustmentText } = require('../utils');
 
 const router = express.Router();
 
@@ -60,7 +60,7 @@ router.get(
         id: s._id,
         date: s.date,
         createdAt: s.createdAt,
-        description: `${s.granuleType} · ${s.weightKg} kg @ ${s.ratePerKg}/kg`,
+        description: `${s.granuleType} · ${s.weightKg} kg @ ${s.ratePerKg}/kg${adjustmentText(s.adjustment, s.adjustmentNote)}`,
         debit: s.totalAmount,
         credit: 0,
         record: s,

@@ -4,6 +4,7 @@ import { api } from '../api';
 import { fmtKg, fmtMoney } from '../format';
 import { round2, toInputDate } from '../dates';
 import Modal from './Modal';
+import AdjustmentField from './AdjustmentField';
 
 const TYPES = ['HDPE granules', 'LDPE granules', 'LLDPE granules', 'PP granules', 'PVC granules', 'Mixed granules'];
 
@@ -15,6 +16,8 @@ export default function SaleForm({ sale, customers = [], lockedCustomer, presetC
   const [ratePerKg, setRatePerKg] = useState(sale ? String(sale.ratePerKg) : '');
   const [date, setDate] = useState(toInputDate(sale?.date));
   const [notes, setNotes] = useState(sale?.notes || '');
+  const [adjustment, setAdjustment] = useState(sale?.adjustment ? String(sale.adjustment) : '');
+  const [adjNote, setAdjNote] = useState(sale?.adjustmentNote || '');
   const [stock, setStock] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -26,7 +29,8 @@ export default function SaleForm({ sale, customers = [], lockedCustomer, presetC
   // When editing, the old weight of this sale goes back into stock first
   const available = stock == null ? null : stock + (sale ? sale.weightKg : 0);
   const w = Number(weightKg) || 0;
-  const total = round2(w * (Number(ratePerKg) || 0));
+  const subtotal = round2(w * (Number(ratePerKg) || 0));
+  const total = round2(subtotal + (Number(adjustment) || 0));
   const over = available != null && w > available;
   const noCustomers = !lockedCustomer && customers.length === 0;
 
@@ -34,7 +38,7 @@ export default function SaleForm({ sale, customers = [], lockedCustomer, presetC
     e.preventDefault();
     setError('');
     setBusy(true);
-    const body = { customer, granuleType, weightKg, ratePerKg, date, notes };
+    const body = { customer, granuleType, weightKg, ratePerKg, date, notes, adjustment: adjustment === '' ? 0 : adjustment, adjustmentNote: adjNote };
     try {
       const res = sale ? await api.put(`/sales/${sale._id}`, body) : await api.post('/sales', body);
       onSaved(res, !!sale);
@@ -94,6 +98,8 @@ export default function SaleForm({ sale, customers = [], lockedCustomer, presetC
             </p>
           )}
 
+          <AdjustmentField subtotal={subtotal} adjustment={adjustment} setAdjustment={setAdjustment} note={adjNote} setNote={setAdjNote} />
+
           <div className="total-box">
             <span>Total amount</span>
             <b>{fmtMoney(total)}</b>
@@ -111,7 +117,7 @@ export default function SaleForm({ sale, customers = [], lockedCustomer, presetC
           {error && <div className="alert alert-error" role="alert">{error}</div>}
           <div className="btn-row end">
             <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
-            <button className="btn btn-primary" disabled={busy || over}>{busy ? 'Saving…' : 'Save sale'}</button>
+            <button className="btn btn-primary" disabled={busy || over || total < 0}>{busy ? 'Saving…' : 'Save sale'}</button>
           </div>
         </form>
       )}

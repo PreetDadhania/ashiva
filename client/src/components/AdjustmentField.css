@@ -1,0 +1,10 @@
+.adj-box { border: 1px dashed var(--border, #d6d3cb); border-radius: 12px; padding: 12px; margin: 4px 0 12px; }
+.adj-box summary { cursor: pointer; font-weight: 600; list-style: none; }
+.adj-box summary::-webkit-details-marker { display: none; }
+.adj-box summary::before { content: '+ '; }
+.adj-box[open] summary::before { content: '– '; }
+.adj-box summary small { font-weight: 400; opacity: .7; margin-left: 6px; }
+.adj-box .form-grid { margin-top: 10px; }
+.adj-box .chips { margin-top: 2px; }
+.adj-lines { display: grid; gap: 4px; margin: 0 0 8px; font-size: .92rem; }
+.adj-lines div { display: flex; justify-content: space-between; opacity: .85; }

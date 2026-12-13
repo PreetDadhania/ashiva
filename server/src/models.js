@@ -39,6 +39,9 @@ const purchaseSchema = new Schema(
     weightKg: { type: Number, required: true, min: 0.001 },
     rate: { type: Number, required: true, min: 0 },
     totalAmount: { type: Number, required: true, min: 0 },
+    // Tax / extra / round-off. Can be negative. totalAmount already includes it.
+    adjustment: { type: Number, default: 0 },
+    adjustmentNote: { type: String, trim: true, default: '' },
     notes: { type: String, trim: true, default: '' },
   },
   { timestamps: true }
@@ -66,6 +69,9 @@ const saleSchema = new Schema(
     weightKg: { type: Number, required: true, min: 0.001 },
     ratePerKg: { type: Number, required: true, min: 0 },
     totalAmount: { type: Number, required: true, min: 0 },
+    // Tax / extra / round-off. Can be negative. totalAmount already includes it.
+    adjustment: { type: Number, default: 0 },
+    adjustmentNote: { type: String, trim: true, default: '' },
     notes: { type: String, trim: true, default: '' },
   },
   { timestamps: true }

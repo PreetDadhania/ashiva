@@ -1,6 +1,6 @@
 const express = require('express');
 const { SupplierPayment, PAYMENT_MODES } = require('../models');
-const { HttpError, ah, round2, toNumber, toDate, requireId } = require('../utils');
+const { HttpError, ah, round2, toNumber, toDate, requireId, adjustmentText } = require('../utils');
 const { keyOf, supplierStatus, summaryOf } = require('../supplierStatus');
 
 const router = express.Router();
@@ -43,7 +43,7 @@ router.get(
         id: p._id,
         date: p.date,
         createdAt: p.createdAt,
-        description: `${p.weightKg} kg @ ₹${p.rate}/kg`,
+        description: `${p.weightKg} kg @ ₹${p.rate}/kg${adjustmentText(p.adjustment, p.adjustmentNote)}`,
         bought: p.totalAmount,
         paid: 0,
         record: { ...p, ...(status.byPurchase.get(String(p._id)) || {}) },

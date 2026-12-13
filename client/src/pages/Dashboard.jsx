@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Check, ChevronRight, HandCoins, X } from 'lucide-react';
 import { api } from '../api';
 import { useAuth } from '../AuthContext';
-import { currentMonth, fmtKg, fmtMoney, fmtNum, greeting, monthLabel } from '../format';
+import { fmtKg, fmtMoney, fmtNum, greeting } from '../format';
 
 const dismissKey = (id) => `gl_setup_dismissed_${id}`;
 const readDismissed = (id) => {
@@ -16,7 +16,6 @@ const readDismissed = (id) => {
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const [month, setMonth] = useState(currentMonth());
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -30,13 +29,13 @@ export default function Dashboard() {
   const load = useCallback(async () => {
     setError('');
     try {
-      setData(await api.get(`/dashboard?month=${month}`));
+      setData(await api.get('/dashboard'));
     } catch (e) {
       setError(e.message);
     } finally {
       setLoading(false);
     }
-  }, [month]);
+  }, []);
 
   useEffect(() => {
     load();
@@ -75,9 +74,8 @@ export default function Dashboard() {
     );
   }
 
-  const { stock, marketOutstanding, payableToSuppliers = 0, month: m, setup } = data;
+  const { stock, marketOutstanding, payableToSuppliers = 0, setup } = data;
   const stockEmpty = stock.totalRawMaterialKg <= 0;
-  const maxKg = Math.max(m.purchasedKg, m.soldKg, 1);
 
   const steps = [
     { done: setup.purchases > 0, label: 'Add your first purchase of plastic waste', to: '/purchases' },
@@ -96,10 +94,6 @@ export default function Dashboard() {
           <h1>{greeting()} 👋</h1>
           <p className="muted">Here is how your business looks right now.</p>
         </div>
-        <label className="month-pick">
-          <span className="sr-only">Choose month</span>
-          <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} max={currentMonth()} />
-        </label>
       </div>
 
       {error && <div className="alert alert-error" role="alert">{error}</div>}
@@ -111,7 +105,7 @@ export default function Dashboard() {
             <b>{stockEmpty ? 'You have no stock left.' : `Stock is running low: only ${fmtKg(stock.totalRawMaterialKg)} left.`}</b>
             <div>Time to buy more plastic waste.</div>
           </div>
-          <Link to="/purchases" className="btn btn-small btn-warn">Buy scrape</Link>
+          <Link to="/purchases" className="btn btn-small btn-warn">Buy waste</Link>
         </div>
       )}
 
@@ -139,14 +133,14 @@ export default function Dashboard() {
         </section>
       )}
 
-      <div className="grid stats">
+      <div className="grid stats stats-3">
         <section className="card stat">
           <div className="card-head">
             <h2>Stock in hand</h2>
             <span className={`badge ${stock.isLow ? 'badge-warn' : 'badge-ok'}`}>{stock.isLow ? 'Low' : 'OK'}</span>
           </div>
           <div className="big">{fmtNum(stock.totalRawMaterialKg)} <small>kg</small></div>
-          <p className="hint">Plastic available to sell right now.</p>
+          <p className="hint">Total stock available to sell right now. This is the full amount in hand, not month by month.</p>
 
           {editingLevel ? (
             <form className="inline-form" onSubmit={saveLevel}>
@@ -190,33 +184,13 @@ export default function Dashboard() {
           <p className="hint">Total still pending to your suppliers for waste you bought.</p>
           <Link to="/suppliers" className="link-btn">See who to pay <ChevronRight size={16} /></Link>
         </section>
-
-        <section className="card stat">
-          <div className="card-head">
-            <h2>{monthLabel(m.label)}</h2>
-          </div>
-          <div className="bars">
-            <div className="bar-row">
-              <span>Bought</span>
-              <div className="bar"><i className="bar-buy" style={{ width: `${(m.purchasedKg / maxKg) * 100}%` }} /></div>
-              <b>{fmtKg(m.purchasedKg)}</b>
-            </div>
-            <div className="bar-row">
-              <span>Sold</span>
-              <div className="bar"><i className="bar-sell" style={{ width: `${(m.soldKg / maxKg) * 100}%` }} /></div>
-              <b>{fmtKg(m.soldKg)}</b>
-            </div>
-          </div>
-          {m.lossKg > 0 && <p className="hint">Wastage this month: {fmtKg(m.lossKg)}</p>}
-          <p className="hint">Waste bought vs granules sold this month.</p>
-        </section>
       </div>
 
       <h2 className="section-title">What do you want to do?</h2>
       <div className="grid actions">
         <Link to="/purchases" className="action">
           <span className="action-icon buy"><ArrowDownToLine size={26} /></span>
-          <b>Buy scrape</b>
+          <b>Buy waste</b>
           <span>Add plastic waste you bought</span>
         </Link>
         <Link to="/sales" className="action">
